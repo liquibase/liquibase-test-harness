@@ -1,2 +1,6 @@
-SKIP TEST: INT-2469 - createFunction on mysql is covered by liquibase-pro-tests UpdateTests, PostgresEnd2EndTests.
-Removed from the harness to avoid duplicate coverage (exact updateSql is no longer asserted here).
+DROP FUNCTION IF EXISTS test_function
+CREATE FUNCTION test_function()
+RETURNS VARCHAR(20)
+BEGIN
+RETURN 'Hello'
+END

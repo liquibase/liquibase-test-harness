@@ -1,2 +1,1 @@
-SKIP TEST: INT-2469 - addForeignKey on edb-edb is covered by liquibase-pro-tests UpdateTests, EdbGenerateChangeLogDependencyOrderingTests.
-Removed from the harness to avoid duplicate coverage (exact updateSql is no longer asserted here).
+ALTER TABLE public.posts ADD CONSTRAINT fk_posts_authors_test FOREIGN KEY (author_id) REFERENCES public.authors (id) ON UPDATE RESTRICT ON DELETE CASCADE

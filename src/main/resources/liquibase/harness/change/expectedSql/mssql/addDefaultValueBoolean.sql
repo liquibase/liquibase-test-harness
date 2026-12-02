@@ -1,2 +1,2 @@
-SKIP TEST: INT-2469 - addDefaultValueBoolean on mssql is covered by liquibase-pro-tests CoreChangeTypesDatabaseStateTests.
-Removed from the harness to avoid duplicate coverage (exact updateSql is no longer asserted here).
+ALTER TABLE authors ADD booleanColumn bit
+ALTER TABLE authors ADD CONSTRAINT DF_authors_booleanColumn DEFAULT 1 FOR booleanColumn

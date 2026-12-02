@@ -1,2 +1,1 @@
-SKIP TEST: INT-2469 - addDefaultValueComputed on oracle is covered by liquibase-pro-tests CoreChangeTypesDatabaseStateTests.
-Removed from the harness to avoid duplicate coverage (exact updateSql is no longer asserted here).
+ALTER TABLE "C##LIQUIBASE".posts MODIFY inserted_date DEFAULT CURRENT_TIMESTAMP

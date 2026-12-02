@@ -1,2 +1,9 @@
-SKIP TEST: INT-2469 - createFunction on edb-edb is covered by liquibase-pro-tests UpdateTests, PostgresEnd2EndTests.
-Removed from the harness to avoid duplicate coverage (exact updateSql is no longer asserted here).
+CREATE OR REPLACE FUNCTION public.test_function()
+RETURNS trigger
+AS $$
+BEGIN
+RAISE NOTICE 'Test function created'
+RETURN NEW
+END
+$$
+LANGUAGE plpgsql

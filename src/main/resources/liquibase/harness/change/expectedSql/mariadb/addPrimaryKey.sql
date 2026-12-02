@@ -1,2 +1,1 @@
-SKIP TEST: INT-2469 - addPrimaryKey on mariadb is covered by liquibase-pro-tests MySqlGenerateChangeLogDependencyOrderingTests.
-Removed from the harness to avoid duplicate coverage (exact updateSql is no longer asserted here).
+ALTER TABLE lbcat.posts ADD PRIMARY KEY (id)

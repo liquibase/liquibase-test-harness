@@ -39,40 +39,37 @@
 
 ## Harness vs liquibase-pro-tests ownership
 
-Liquibase has two integration-test suites. To avoid paying twice for the same coverage, each changetype/command x
-database combination has one owner. INT-2469 removed the duplicates from the harness. INT-2470 ports harness-only
-coverage on pro-tests-supported databases to pro-tests; until a cell is ported, it stays in the harness.
+Liquibase has two integration-test suites, and they check different layers:
+* **The harness checks what Liquibase generates.** `expectedSql` pins the exact `updateSql` text and
+  `expectedSnapshot` pins the resulting objects, per changetype and database.
+* **liquibase-pro-tests checks the outcome.** It deploys a changelog and asserts database state before the update,
+  after it and after rollback (for example `CoreChangeTypesDatabaseStateTests`).
+
+A DB-state assertion is not an equivalent for an `expectedSql` row. It passes whether or not the generator emits an
+extra clause, changes quoting or ordering, or writes a dialect variant that reads back the same (for example the
+Redshift `modifyDataType` `USING` clause, INT-2358). So a changetype x database cell is retired from the harness only
+when pro-tests asserts it **at both layers**: database state *and* the generated SQL. INT-2469 found no
+change/data cell that meets that bar, so every change/data cell stays.
 
 **The harness owns:**
-* **Databases pro-tests does not support:** H2, SQLite, HSQLDB, Firebird. Everything the harness runs on these stays here.
-* **Thin-infra databases:** Percona XtraDB Cluster, CockroachDB, Informix, DB2 z/OS. Pro-tests has `DataBaseType`
-  entries for them but no instance/data-provider support for DB-state assertions, so harness coverage stays until it does.
+* **`expectedSql` and `expectedSnapshot`** for every changetype x database in `ChangeObjectTests` / `ChangeDataTests`,
+  including databases pro-tests also supports. Pro-tests DB-state coverage of the same changetype does not replace them.
+* **Databases pro-tests does not support:** H2, SQLite, HSQLDB, Firebird; and the thin-infra databases Percona
+  XtraDB Cluster, CockroachDB, Informix, DB2 z/OS.
 * **Cross-version diff** (`DiffTest`, `diff/diffDatabases.yml`): pro-tests only diffs two instances of the same
-  server version, so mixed-version pairs (mysql 8.4 -> 5.7, 8 -> 5.6; mariadb 10.5 -> 10.4, 10.7 -> 10.6;
-  mssql 2022 -> 2019, 2022 -> 2017; postgres 17 -> 16) live here.
-* **Exact-SQL checks for harness-only and partially covered changetypes:** the `expectedSql` comparison in
-  `ChangeObjectTests` / `ChangeDataTests` for every changetype x database that pro-tests does not fully cover.
-* **FoundationalTest / AdvancedTest** (compatibility suites) and **SnapshotObjectTests**.
-* **The suites extensions inherit** (`BaseHarnessSuite`, `AdvancedHarnessSuite`, `FoundationalHarnessSuite`) and
-  their shared root-level fixtures, including `GenerateChangelogTest` for extensions and harness-only databases.
+  server version, so the mixed-version pairs live here.
+* **FoundationalTest / AdvancedTest** (compatibility suites), **SnapshotObjectTests**, and the suites extensions
+  inherit (`BaseHarnessSuite`, `AdvancedHarnessSuite`, `FoundationalHarnessSuite`) with their shared fixtures,
+  including `GenerateChangelogTest` for extensions and harness-only databases.
 
 **liquibase-pro-tests owns:**
-* **Changetypes it already covers** on postgres, mysql, mariadb, oracle, mssql, EDB, DB2 LUW and Snowflake. In the
-  harness these cells are skipped by a DB-level `expectedSql/<db>/<changetype>.sql` marker that reads
-  `SKIP TEST: INT-2469 - <changetype> on <db> is covered by liquibase-pro-tests <TestClass>`. Pro-tests asserts
-  DB state for them, not the full `updateSql` text. Do not add new harness fixtures for a marked cell; extend
-  the named pro-tests class instead.
-  "Covers" means pro-tests runs the same changetype **on the same database** with every attribute the harness
-  changelog sets to a non-default value (for example `addColumn` `column/@valueNumeric`, `alterSequence`
-  `minValue`, `loadData` `separator`). If pro-tests lacks one of those attributes on that database, the cell stays
-  in the harness until pro-tests adds it.
-* **diffChangelog** (`DiffChangelogTests`, `DiffChangelogWithObjectChangelogsTests`). The harness `DiffChangelogTest`
-  was removed.
-* **generateChangelog on covered databases** (`GenerateChangeLogTests`, `*GenerateChangeLogDependencyOrderingTests`).
-  `advanced.yml` runs only `SnapshotObjectTests` for postgres, mysql, mariadb, mssql, EDB and DB2 LUW, and the cloud
-  workflows no longer offer `GenerateChangelogTest`.
-
-Before adding a harness test for a database pro-tests supports, check whether pro-tests already covers it.
+* **diffChangelog** (`DiffChangelogTests`, `DiffChangelogWithObjectChangelogsTests`). They assert exact per-type
+  changeset counts in every format; the harness `DiffChangelogTest` only checked that a `drop*` string appeared,
+  so it was removed.
+* **generateChangelog on postgres, mysql, mariadb, mssql, EDB and DB2 LUW** (`GenerateChangeLogTests`,
+  `*GenerateChangeLogDependencyOrderingTests`). The harness `GenerateChangelogTest` does not compare SQL (its
+  `SqlTestCase` is disabled) and only checks that the YAML/JSON changelogs and stored-object folders are written, so
+  `advanced.yml` runs only `SnapshotObjectTests` for those databases.
 
 ## Framework
 

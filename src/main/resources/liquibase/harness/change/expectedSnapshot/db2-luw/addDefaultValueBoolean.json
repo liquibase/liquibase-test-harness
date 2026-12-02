@@ -1,0 +1,18 @@
+{
+  "snapshot": {
+    "objects": {
+      "liquibase.structure.core.Column": [
+        {
+          "column": {
+            "defaultValue": true,
+            "name": "BOOLEAN_TEST",
+            "nullable": true,
+            "type": {
+              "typeName": "BOOLEAN"
+            }
+          }
+        }
+      ]
+    }
+  }
+}

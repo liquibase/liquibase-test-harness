@@ -1,2 +1,1 @@
-SKIP TEST: INT-2469 - addNotNullConstraint on edb-edb is covered by liquibase-pro-tests CoreChangeTypesDatabaseStateTests.
-Removed from the harness to avoid duplicate coverage (exact updateSql is no longer asserted here).
+ALTER TABLE public.posts ALTER COLUMN  inserted_date SET NOT NULL

@@ -5,6 +5,11 @@
 ---
 references:
   - targetDatabaseName: postgresql
+    targetDatabaseVersion: 15
+    referenceDatabaseName: postgresql
+    referenceDatabaseVersion: 18
+
+  - targetDatabaseName: postgresql
     targetDatabaseVersion: 16
     referenceDatabaseName: postgresql
     referenceDatabaseVersion: 17
