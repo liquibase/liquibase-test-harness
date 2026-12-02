@@ -46,10 +46,12 @@ Liquibase has two integration-test suites, and they check different layers:
   after it and after rollback (for example `CoreChangeTypesDatabaseStateTests`).
 
 A DB-state assertion is not an equivalent for an `expectedSql` row. It passes whether or not the generator emits an
-extra clause, changes quoting or ordering, or writes a dialect variant that reads back the same (for example the
-Redshift `modifyDataType` `USING` clause, INT-2358). So a changetype x database cell is retired from the harness only
-when pro-tests asserts it **at both layers**: database state *and* the generated SQL. INT-2469 found no
-change/data cell that meets that bar, so every change/data cell stays.
+extra clause, changes quoting or ordering, or writes a dialect variant that reads back the same. For example,
+`expectedSql/postgresql/modifyDataType.sql` pins `ALTER COLUMN "intColumn" TYPE VARCHAR(50) USING (...)`, while
+pro-tests only checks the resulting column type. So a changetype x database cell is retired from the harness only
+when pro-tests asserts it **at both layers**: database state *and* the generated SQL. pro-tests has no whole-statement
+SQL comparison; its SQL checks are substring/regex guards in targeted regression tests. A 2026-12-02 comparison of all
+335 audited change/data cells found none whose own statement pro-tests asserts, so every change/data cell stays.
 
 **The harness owns:**
 * **`expectedSql` and `expectedSnapshot`** for every changetype x database in `ChangeObjectTests` / `ChangeDataTests`,
