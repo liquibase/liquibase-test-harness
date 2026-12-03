@@ -77,8 +77,6 @@ class DiffCommandTestHelper {
 
             inputList.add(TestInput.builder()
                     .pathToExpectedDiffFile(expectedDiffFile)
-                    .pathToReferenceChangelogFile("${baseDiffPath}" + "changelogs/" +
-                            "tablesForReferenceDb.xml")
                     .pathToChangelogFile(changelogFile)
                     .targetDatabase(targetDatabase)
                     .referenceDatabase(referenceDatabase)
@@ -120,7 +118,6 @@ class DiffCommandTestHelper {
     static class TestInput {
         String pathToExpectedDiffFile
         String pathToChangelogFile
-        String pathToReferenceChangelogFile
         DatabaseUnderTest referenceDatabase
         DatabaseUnderTest targetDatabase
     }

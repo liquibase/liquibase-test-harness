@@ -32,7 +32,6 @@
 | DB2 on Linux/Unix/Windows | `11.5.7`                              | Advanced           |
 | H2                        | `2.2.220`                             | Advanced           |
 | SQLite                    | `3.34.0`                              | Advanced           |
-| Apache Derby              | `10.16.1.1`                           | Deprecated         |
 | Firebird                  | `3.0, 4.0, 5.0`                       | Advanced           |
 | HSQLDB                    | `2.5, 2.6, 2.7`                       | Advanced           |
 | Snowflake                 | `latest`                              | BaseHarnessSuite   |
@@ -424,7 +423,7 @@ This test executes the following steps:
   `liquibase/harness/diff/expectedDiff/<reference>_to_<target>[-pro].txt`, so any spurious cross-version difference fails
 * Rolls the target back
 
-#### Warning: This is a destructive test -- it will alter the state of targetDatabase to match the referenceDatabase.
+#### Warning: This test deploys a changelog to targetDatabase and rolls it back afterwards. Point it only at disposable databases.
 
 ### SnapshotCommandTests
 
