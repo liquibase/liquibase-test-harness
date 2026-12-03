@@ -62,7 +62,7 @@ SQL comparison; its SQL checks are substring/regex guards in targeted regression
   server version, so the mixed-version pairs live here.
 * **FoundationalTest / AdvancedTest** (compatibility suites), **SnapshotObjectTests**, and the suites extensions
   inherit (`BaseHarnessSuite`, `AdvancedHarnessSuite`, `FoundationalHarnessSuite`) with their shared fixtures,
-  including `GenerateChangelogTest` for extensions and harness-only databases.
+  including `GenerateChangelogTest`, which runs for extensions and on every `advanced.yml` database.
 
 **liquibase-pro-tests owns:**
 * **diffChangelog** (`DiffChangelogTests`, `DiffChangelogWithObjectChangelogsTests`). They assert exact per-type
@@ -70,8 +70,8 @@ SQL comparison; its SQL checks are substring/regex guards in targeted regression
   so it was removed.
 * **generateChangelog on postgres, mysql, mariadb, mssql, EDB and DB2 LUW** (`GenerateChangeLogTests`,
   `*GenerateChangeLogDependencyOrderingTests`). The harness `GenerateChangelogTest` does not compare SQL (its
-  `SqlTestCase` is disabled) and only checks that the YAML/JSON changelogs and stored-object folders are written, so
-  `advanced.yml` runs only `SnapshotObjectTests` for those databases.
+  `SqlTestCase` is disabled) and only checks that the YAML/JSON changelogs and stored-object folders are written.
+  `advanced.yml` still runs it through `AdvancedHarnessSuiteTest` on those databases as a smoke check.
 
 ## Framework
 
