@@ -309,7 +309,6 @@ jobs:
         run: lpm update && lpm add mysql
 
       - name: GCP MySQL URL names a database
-        id: mysql_db
         if: ${{ matrix.database == 'mysql' }}
         uses: ./.github/actions/jdbc-url-names-database
         with:
@@ -318,7 +317,7 @@ jobs:
 
       - name: Clean GCP MySQL Database
         uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
-        if: ${{ matrix.database == 'mysql' && steps.mysql_db.outputs.named == 'true' }}
+        if: ${{ matrix.database == 'mysql' }}
         with:
           url: "${{ env.TH_GCP_MYSQL_8_0_URL }}"
           username: "${{env.TH_DB_ADMIN}}"
@@ -392,7 +391,6 @@ jobs:
             core.setOutput("databaseVersion", splitValues[1]);
 
       - name: GCP PostgreSQL URL names a database
-        id: pg_db
         if: ${{ steps.setup.outputs.databasePlatform == 'postgresql' }}
         uses: ./.github/actions/jdbc-url-names-database
         with:
@@ -400,7 +398,7 @@ jobs:
           target: "GCP PostgreSQL"
 
       - uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
-        if: ${{ steps.setup.outputs.databasePlatform == 'postgresql' && steps.pg_db.outputs.named == 'true' }}
+        if: ${{ steps.setup.outputs.databasePlatform == 'postgresql' }}
         env:
           LIQUIBASE_PRO_LICENSE_KEY: ${{ env.PRO_LICENSE_KEY }}
         with:
@@ -431,7 +429,6 @@ jobs:
             --url="${{ env[format('TH_GCP_POSTGRESQL_{0}_URL', steps.setup.outputs.databaseVersion)] }}"
 
       - name: GCP SQL Server 2019 URL names a database
-        id: mssql2019_db
         if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'gcp_2019' }}
         uses: ./.github/actions/jdbc-url-names-database
         with:
@@ -439,7 +436,7 @@ jobs:
           target: "GCP SQL Server 2019"
 
       - uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
-        if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'gcp_2019' && steps.mssql2019_db.outputs.named == 'true' }}
+        if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'gcp_2019' }}
         env:
           LIQUIBASE_PRO_LICENSE_KEY: ${{ env.PRO_LICENSE_KEY }}
         with:
@@ -451,7 +448,6 @@ jobs:
           requireForce: true
 
       - name: GCP SQL Server 2022 URL names a database
-        id: mssql2022_db
         if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'gcp_2022' }}
         uses: ./.github/actions/jdbc-url-names-database
         with:
@@ -459,7 +455,7 @@ jobs:
           target: "GCP SQL Server 2022"
 
       - uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
-        if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'gcp_2022' && steps.mssql2022_db.outputs.named == 'true' }}
+        if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'gcp_2022' }}
         env:
           LIQUIBASE_PRO_LICENSE_KEY: ${{ env.PRO_LICENSE_KEY }}
         with:
