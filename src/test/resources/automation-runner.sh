@@ -6,7 +6,14 @@ db=$1
 tc=$2
 maven_opts="${3:-}"
 
+# With CHECK_TARGET_ONLY=true the script only checks that $db has a case below and runs nothing.
+# CI calls it that way in a step before retry-test, so an unknown target fails once instead of
+# being retried (retry-test retries every non-zero exit).
 test_command () {
+  if [ "${CHECK_TARGET_ONLY:-}" = "true" ]; then
+    echo "automation-runner.sh: known target '$db'"
+    exit 0
+  fi
   $@
   exit 0
 }
@@ -107,9 +114,6 @@ case $db in
   "diff")
     test_command $(build_mvn_command) -Dtest=DiffTest test
     ;;
-  "diffChangelog")
-    test_command $(build_mvn_command) -Dtest=DiffChangelogTest test
-    ;;
   "hsqldb-2.5")
     test_command $(build_mvn_command) -Dtest=$tc -DdbName=hsqldb -DdbVersion=2.5 test
     ;;
@@ -139,6 +143,12 @@ case $db in
     ;;
   "tidb")
     test_command $(build_mvn_command) -Dtest=$tc -DdbName=mysql -DdbVersion=tidb test
+    ;;
+  # Fail loudly on an unknown target. Without this, a matrix entry with no matching case falls
+  # through, the script exits 0 and the CI job goes green having run zero tests.
+  *)
+    echo "automation-runner.sh: unknown target '$db' - add a case for it" >&2
+    exit 1
     ;;
 esac
 

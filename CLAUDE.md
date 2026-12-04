@@ -161,7 +161,6 @@ src/
 │   │   ├── SnapshotObjectTests.groovy
 │   │   ├── GenerateChangelogTest.groovy
 │   │   ├── DiffTest.groovy
-│   │   ├── DiffChangelogTest.groovy
 │   │   ├── LiquibaseHarnessSuiteTest.groovy
 │   │   └── *HarnessSuiteTest.groovy
 │   └── resources/
@@ -172,8 +171,7 @@ src/
 │       │   ├── postgres-init.sql
 │       │   └── [database specific inits]
 │       ├── H2/                       # H2 embedded database files
-│       ├── sqlite/                   # SQLite database files
-│       └── derby/                    # Derby database files
+│       └── sqlite/                   # SQLite database files
 ```
 
 ---
@@ -450,9 +448,6 @@ Located in `.github/workflows/`:
 - Snowflake
 - Azure SQL Managed Instance
 - DB2 z/OS
-
-### Deprecated
-- Apache Derby (read-only maintenance, requires Java 21)
 
 **Note**: Version folder names must match exactly with DB version in `harness-config.yml`
 

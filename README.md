@@ -32,10 +32,45 @@
 | DB2 on Linux/Unix/Windows | `11.5.7`                              | Advanced           |
 | H2                        | `2.2.220`                             | Advanced           |
 | SQLite                    | `3.34.0`                              | Advanced           |
-| Apache Derby              | `10.16.1.1`                           | Deprecated         |
 | Firebird                  | `3.0, 4.0, 5.0`                       | Advanced           |
 | HSQLDB                    | `2.5, 2.6, 2.7`                       | Advanced           |
 | Snowflake                 | `latest`                              | BaseHarnessSuite   |
+
+## Harness vs liquibase-pro-tests ownership
+
+Liquibase has two integration-test suites, and they check different layers:
+* **The harness checks what Liquibase generates.** `expectedSql` pins the exact `updateSql` text and
+  `expectedSnapshot` pins the resulting objects, per changetype and database.
+* **liquibase-pro-tests checks the outcome.** It deploys a changelog and asserts database state before the update,
+  after it and after rollback (for example `CoreChangeTypesDatabaseStateTests`).
+
+A DB-state assertion is not an equivalent for an `expectedSql` row. It passes whether or not the generator emits an
+extra clause, changes quoting or ordering, or writes a dialect variant that reads back the same. For example,
+`expectedSql/postgresql/modifyDataType.sql` pins `ALTER COLUMN "intColumn" TYPE VARCHAR(50) USING (...)`, while
+pro-tests only checks the resulting column type. So a changetype x database cell is retired from the harness only
+when pro-tests asserts it **at both layers**: database state *and* the generated SQL. pro-tests has no whole-statement
+SQL comparison; its SQL checks are substring/regex guards in targeted regression tests. A 2026-12-02 comparison of all
+335 audited change/data cells found none whose own statement pro-tests asserts, so every change/data cell stays.
+
+**The harness owns:**
+* **`expectedSql` and `expectedSnapshot`** for every changetype x database in `ChangeObjectTests` / `ChangeDataTests`,
+  including databases pro-tests also supports. Pro-tests DB-state coverage of the same changetype does not replace them.
+* **Databases pro-tests does not support:** H2, SQLite, HSQLDB, Firebird; and the thin-infra databases Percona
+  XtraDB Cluster, CockroachDB, Informix, DB2 z/OS.
+* **Cross-version diff** (`DiffTest`, `diff/diffDatabases.yml`): pro-tests only diffs two instances of the same
+  server version, so the mixed-version pairs live here.
+* **FoundationalTest / AdvancedTest** (compatibility suites), **SnapshotObjectTests**, and the suites extensions
+  inherit (`BaseHarnessSuite`, `AdvancedHarnessSuite`, `FoundationalHarnessSuite`) with their shared fixtures,
+  including `GenerateChangelogTest`, which runs for extensions and on every `advanced.yml` database.
+
+**liquibase-pro-tests owns:**
+* **diffChangelog** (`DiffChangelogTests`, `DiffChangelogWithObjectChangelogsTests`). They assert exact per-type
+  changeset counts in every format; the harness `DiffChangelogTest` only checked that a `drop*` string appeared,
+  so it was removed.
+* **generateChangelog on postgres, mysql, mariadb, mssql, EDB and DB2 LUW** (`GenerateChangeLogTests`,
+  `*GenerateChangeLogDependencyOrderingTests`). The harness `GenerateChangelogTest` does not compare SQL (its
+  `SqlTestCase` is disabled) and only checks that the YAML/JSON changelogs and stored-object folders are written.
+  `advanced.yml` still runs it through `AdvancedHarnessSuiteTest` on those databases as a smoke check.
 
 ## Framework
 
@@ -383,13 +418,12 @@ The `groovy/liquibase/harness/compatibility/advanced/AdvancedTest.groovy` test v
 This test executes the following steps:
 * Reads `src/test/resources/harness-config.yml` and `src/main/resources/liquibase/harness/diff/diffDatabases.yml` to locate the
   databases that need to be compared
-* Creates a diff based on 2 databases (targetDatabase and referenceDatabase) from `diffDatabases.yml`
-* Generates the changelog based on diff
-* Applies the generated changelog to the targetDatabase
-* Checks the diff between the target and reference databases again
-* If some diffs still exist, then they are matched with the expected diff from `liquibase/harness/diff/expectedDiff` folder
+* Deploys `diff/changelogs/<reference>_to_<target>[-pro].xml` to the targetDatabase (an older server version)
+* Runs `diff` against the referenceDatabase (a newer server version) and matches the whole output against
+  `liquibase/harness/diff/expectedDiff/<reference>_to_<target>[-pro].txt`, so any spurious cross-version difference fails
+* Rolls the target back
 
-#### Warning: This is a destructive test -- it will alter the state of targetDatabase to match the referenceDatabase.
+#### Warning: This test deploys a changelog to targetDatabase and rolls it back afterwards. Point it only at disposable databases.
 
 ### SnapshotCommandTests
 

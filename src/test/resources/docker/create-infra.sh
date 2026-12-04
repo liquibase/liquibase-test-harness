@@ -25,11 +25,6 @@ case $db in
     docker ps -a
     ;;
 
-  "diffChangelog")
-    docker compose up -d postgres-18 postgres-17 postgres-16 postgres-15 mysql-8.4 mysql-9.7 mariadb-10.11 mariadb-11.4 mariadb-11.8 mariadb-12.3 mssql-2017 mssql-2019 mssql-2022
-    sleep 40
-    docker ps -a
-    ;;
 
   # crdb also has an init container
   "crdb-25.2"|"crdb-25.4"|"crdb-26.2")
