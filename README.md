@@ -7,8 +7,8 @@
 | Database                  | Versions Tested                       | Verification Level |
 |---------------------------|---------------------------------------|--------------------|
 | Aurora MySQL              | `8`                                   | Advanced           | 
-| Aurora Postgres           | `14, 16`                              | Advanced           |
-| AWS Postgres RDS          | `12, 13, 14, 16`                      | Advanced           |
+| Aurora Postgres           | `16, 17`                              | Advanced           |
+| AWS Postgres RDS          | `14, 15, 16, 17`                      | Advanced           |
 | AWS Oracle RDS            | `19.0`                                | Advanced           |
 | AWS MySQL                 | `8`                                   | Advanced           |
 | AWS MariaDB               | `10.6`                                | Advanced           |
@@ -17,25 +17,60 @@
 | Azure Mysql DB            | `5.7`                                 | Advanced           |
 | Azure SQL MI              | `latest`                              | BaseHarnessSuite   |
 | Azure PostgreSQL FlS      | `14, 15, 16`                          | Advanced           |
-| GCP PostgreSQL            | `12, 13, 14`                          | Advanced           |
+| GCP PostgreSQL            | `14, 15, 16`                          | Advanced           |
 | GCP MySQL                 | `8`                                   | Advanced           |
-| GCP SQL Server            | `2019`                                | Advanced           |
-| MariaDB                   | `10.2, 10.3 , 10.4, 10.5, 10.6, 10.7` | Advanced           |
-| Postgres                  | `12, 13, 14, 15, 16`                  | Advanced           |
-| MySQL                     | `5.6, 5.7, 8`                         | Advanced           |
+| GCP SQL Server            | `2019, 2022`                          | Advanced           |
+| MariaDB                   | `10.11, 11.4, 11.8, 12.3, 13.0`       | Advanced           |
+| Postgres                  | `15, 16, 17, 18`                      | Advanced           |
+| MySQL                     | `8.4, 9.7, 26.10`                     | Advanced           |
 | SQL Server                | `2017`, `2019`, `2022`, `2025`        | Advanced           |
-| Percona XtraDB            | `5.7`, `8.0`                          | Advanced           |
-| Oracle                    | `18.3.0, 18.4.0, 21.3.0`              | Advanced           |
-| CockroachDB               | `23.1, 23.2, 24.1`                    | Advanced           |
-| EDB                       | `12, 13, 14, 15, 16`                  | Advanced           |
+| Percona XtraDB            | `8.4`, `9.7`                          | Advanced           |
+| Oracle                    | `19.3.0, 23.2.0`                      | Advanced           |
+| CockroachDB               | `25.2, 25.4, 26.2`                    | Advanced           |
+| EDB                       | `15, 16, 18`                          | Advanced           |
 | DB2 on z/OS               | `11.1, 12`                            | BaseHarnessSuite   |
 | DB2 on Linux/Unix/Windows | `11.5.7`                              | Advanced           |
 | H2                        | `2.2.220`                             | Advanced           |
 | SQLite                    | `3.34.0`                              | Advanced           |
-| Apache Derby              | `10.16.1.1`                           | Deprecated         |
-| Firebird                  | `3.0, 4.0`                            | Advanced           |
+| Firebird                  | `3.0, 4.0, 5.0`                       | Advanced           |
 | HSQLDB                    | `2.5, 2.6, 2.7`                       | Advanced           |
 | Snowflake                 | `latest`                              | BaseHarnessSuite   |
+
+## Harness vs liquibase-pro-tests ownership
+
+Liquibase has two integration-test suites, and they check different layers:
+* **The harness checks what Liquibase generates.** `expectedSql` pins the exact `updateSql` text and
+  `expectedSnapshot` pins the resulting objects, per changetype and database.
+* **liquibase-pro-tests checks the outcome.** It deploys a changelog and asserts database state before the update,
+  after it and after rollback (for example `CoreChangeTypesDatabaseStateTests`).
+
+A DB-state assertion is not an equivalent for an `expectedSql` row. It passes whether or not the generator emits an
+extra clause, changes quoting or ordering, or writes a dialect variant that reads back the same. For example,
+`expectedSql/postgresql/modifyDataType.sql` pins `ALTER COLUMN "intColumn" TYPE VARCHAR(50) USING (...)`, while
+pro-tests only checks the resulting column type. So a changetype x database cell is retired from the harness only
+when pro-tests asserts it **at both layers**: database state *and* the generated SQL. pro-tests has no whole-statement
+SQL comparison; its SQL checks are substring/regex guards in targeted regression tests. A 2026-12-02 comparison of all
+335 audited change/data cells found none whose own statement pro-tests asserts, so every change/data cell stays.
+
+**The harness owns:**
+* **`expectedSql` and `expectedSnapshot`** for every changetype x database in `ChangeObjectTests` / `ChangeDataTests`,
+  including databases pro-tests also supports. Pro-tests DB-state coverage of the same changetype does not replace them.
+* **Databases pro-tests does not support:** H2, SQLite, HSQLDB, Firebird; and the thin-infra databases Percona
+  XtraDB Cluster, CockroachDB, Informix, DB2 z/OS.
+* **Cross-version diff** (`DiffTest`, `diff/diffDatabases.yml`): pro-tests only diffs two instances of the same
+  server version, so the mixed-version pairs live here.
+* **FoundationalTest / AdvancedTest** (compatibility suites), **SnapshotObjectTests**, and the suites extensions
+  inherit (`BaseHarnessSuite`, `AdvancedHarnessSuite`, `FoundationalHarnessSuite`) with their shared fixtures,
+  including `GenerateChangelogTest`, which runs for extensions and on every `advanced.yml` database.
+
+**liquibase-pro-tests owns:**
+* **diffChangelog** (`DiffChangelogTests`, `DiffChangelogWithObjectChangelogsTests`). They assert exact per-type
+  changeset counts in every format; the harness `DiffChangelogTest` only checked that a `drop*` string appeared,
+  so it was removed.
+* **generateChangelog on postgres, mysql, mariadb, mssql, EDB and DB2 LUW** (`GenerateChangeLogTests`,
+  `*GenerateChangeLogDependencyOrderingTests`). The harness `GenerateChangelogTest` does not compare SQL (its
+  `SqlTestCase` is disabled) and only checks that the YAML/JSON changelogs and stored-object folders are written.
+  `advanced.yml` still runs it through `AdvancedHarnessSuiteTest` on those databases as a smoke check.
 
 ## Framework
 
@@ -94,7 +129,7 @@ The test harness is configured to run via GitHub Actions workflows with smart ar
 
 Failures from the test-harness CI workflows (`main`, `advanced`, `aws`, `aws-weekly`, `azure`, `gcp`, `oracle-oci`, `OracleRunParallel`) post to the **#test-harness-alerts** Slack channel. The notifier is a separate `workflow_run`-triggered workflow ([`.github/workflows/notify-slack-on-failure.yml`](.github/workflows/notify-slack-on-failure.yml)) that listens to the eight workflows above and posts only on `failure`, `timed_out`, or `cancelled` conclusions — success runs stay silent. Each message includes the workflow name, branch/ref, triggering event, commit SHA + author, the list of failed jobs, and a direct link to the run.
 
-To mute or change routing, edit `notify-slack-on-failure.yml` or the channel-side Slack subscription. The webhook URL is stored in AWS Secrets Manager under `/vault/liquibase` (key `TEST_HARNESS_SLACK_WEBHOOK`) and loaded into the workflow via OIDC, the same pattern as every other cloud workflow in this repo.
+To mute or change routing, edit `notify-slack-on-failure.yml` or the channel-side Slack subscription. The webhook URL is stored in AWS Secrets Manager under `/vault/grouped/test-harness-slack-webhook` (key `TEST_HARNESS_SLACK_WEBHOOK`) and loaded through build-logic's `setup-aws-vault` action via OIDC, the same pattern as every other cloud workflow in this repo.
 
 #### Repository-Aware Artifact Selection
 
@@ -383,13 +418,12 @@ The `groovy/liquibase/harness/compatibility/advanced/AdvancedTest.groovy` test v
 This test executes the following steps:
 * Reads `src/test/resources/harness-config.yml` and `src/main/resources/liquibase/harness/diff/diffDatabases.yml` to locate the
   databases that need to be compared
-* Creates a diff based on 2 databases (targetDatabase and referenceDatabase) from `diffDatabases.yml`
-* Generates the changelog based on diff
-* Applies the generated changelog to the targetDatabase
-* Checks the diff between the target and reference databases again
-* If some diffs still exist, then they are matched with the expected diff from `liquibase/harness/diff/expectedDiff` folder
+* Deploys `diff/changelogs/<reference>_to_<target>[-pro].xml` to the targetDatabase (an older server version)
+* Runs `diff` against the referenceDatabase (a newer server version) and matches the whole output against
+  `liquibase/harness/diff/expectedDiff/<reference>_to_<target>[-pro].txt`, so any spurious cross-version difference fails
+* Rolls the target back
 
-#### Warning: This is a destructive test -- it will alter the state of targetDatabase to match the referenceDatabase.
+#### Warning: This test deploys a changelog to targetDatabase and rolls it back afterwards. Point it only at disposable databases.
 
 ### SnapshotCommandTests
 

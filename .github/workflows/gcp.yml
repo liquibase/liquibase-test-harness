@@ -25,7 +25,7 @@ on:
       databases:
         description: Databases to start up. Comma separated list of "name:version"
         required: true
-        default: '["postgresql:12","postgresql:13","postgresql:14","postgresql:15","postgresql:16","mysql:gcp","mssql:gcp_2019","mssql:gcp_2022"]'
+        default: '["postgresql:14","postgresql:15","postgresql:16","mysql:gcp","mssql:gcp_2019","mssql:gcp_2022"]'
 
 permissions:
   contents: write
@@ -36,7 +36,7 @@ jobs:
     name: Setup
     runs-on: ubuntu-latest
     outputs:
-      databases: ${{ github.event.inputs.databases || '["postgresql:12","postgresql:13","postgresql:14","postgresql:15","postgresql:16","mysql:gcp","mssql:gcp_2019","mssql:gcp_2022"]' }}
+      databases: ${{ github.event.inputs.databases || '["postgresql:14","postgresql:15","postgresql:16","mysql:gcp","mssql:gcp_2019","mssql:gcp_2022"]' }}
       testClasses: ${{ inputs.testClasses  || 'LiquibaseHarnessSuiteTest' }}
       triggeredRepo: ${{ steps.configure-build.outputs.triggeredRepo }}
       useProArtifacts: ${{ steps.configure-build.outputs.useProArtifacts }}
@@ -44,33 +44,13 @@ jobs:
       proVersion: ${{ steps.discover-version.outputs.secure-version }}
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@1e4e22db353acf46bf8d947ce22309d2f704b4b6 # main
+        uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
 
-      - name: Configure AWS credentials for vault access
-        uses: liquibase/build-logic/.github/actions/configure-aws-credentials@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+      - name: Get liquibot-github-pat from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          role-to-assume: ${{ secrets.LIQUIBASE_VAULT_OIDC_ROLE_ARN }}
-          aws-region: us-east-1
-
-      - name: Get secrets from vault
-        id: vault-secrets
-        uses: aws-actions/aws-secretsmanager-get-secrets@2cb1a461cbd4865ac4299648312e4704c646cd53 # v3.0.1
-        with:
-          secret-ids: |
-            ,/vault/liquibase
-          parse-json-secrets: true
-
-      - name: Get GitHub App token
-        id: get-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
-        with:
-          app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
-          private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
-          owner: liquibase
-          repositories: liquibase,liquibase-pro,liquibase-test-harness
-          permission-contents: read
-          permission-actions: read
-          permission-statuses: write
+          role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
+          group: liquibot-github-pat
 
       - name: Configure Build
         id: configure-build
@@ -188,14 +168,14 @@ jobs:
                 }
             }
 
-      - uses: liquibase/build-logic/.github/actions/setup-java@39a2f8419c891bdb2a08a78b02f6a2c1bc8ae59e # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           java-version: "17"
           distribution: "temurin"
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           repositories: |
             [
@@ -304,25 +284,36 @@ jobs:
             version: gcp
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@1e4e22db353acf46bf8d947ce22309d2f704b4b6 # main
+        uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
 
-      - name: Configure AWS credentials for vault access
-        uses: liquibase/build-logic/.github/actions/configure-aws-credentials@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+      - name: Get pro-license from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          role-to-assume: ${{ secrets.LIQUIBASE_VAULT_OIDC_ROLE_ARN }}
-          aws-region: us-east-1
+          role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
+          group: pro-license
 
-      - name: Get secrets from vault
-        id: vault-secrets
-        uses: aws-actions/aws-secretsmanager-get-secrets@2cb1a461cbd4865ac4299648312e4704c646cd53 # v3.0.1
+      - name: Get th-db-shared-admin from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          secret-ids: |
-            ,/vault/liquibase
-          parse-json-secrets: true
+          role-arn: ${{ secrets.VAULT_GROUPED_TH_DB_SHARED_ADMIN_ROLE_ARN }}
+          group: th-db-shared-admin
+
+      - name: Get th-endpoints-infra-protests-harness from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        with:
+          role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_PROTESTS_HARNESS_ROLE_ARN }}
+          group: th-endpoints-infra-protests-harness
 
       #      This additional init step is required because of mysql driver issue on GH actions
       - name: Install Dependencies
         run: lpm update && lpm add mysql
+
+      - name: GCP MySQL URL names a database
+        if: ${{ matrix.database == 'mysql' }}
+        uses: ./.github/actions/jdbc-url-names-database
+        with:
+          url: "${{ env.TH_GCP_MYSQL_8_0_URL }}"
+          target: "GCP MySQL"
 
       - name: Clean GCP MySQL Database
         uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
@@ -349,21 +340,46 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@1e4e22db353acf46bf8d947ce22309d2f704b4b6 # main
+        uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
 
-      - name: Configure AWS credentials for vault access
-        uses: liquibase/build-logic/.github/actions/configure-aws-credentials@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+      - name: Get liquibot-github-pat from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          role-to-assume: ${{ secrets.LIQUIBASE_VAULT_OIDC_ROLE_ARN }}
-          aws-region: us-east-1
+          role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
+          group: liquibot-github-pat
 
-      - name: Get secrets from vault
-        id: vault-secrets
-        uses: aws-actions/aws-secretsmanager-get-secrets@2cb1a461cbd4865ac4299648312e4704c646cd53 # v3.0.1
+      - name: Get mssql-admin from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          secret-ids: |
-            ,/vault/liquibase
-          parse-json-secrets: true
+          role-arn: ${{ secrets.VAULT_GROUPED_MSSQL_ADMIN_ROLE_ARN }}
+          group: mssql-admin
+
+      - name: Get pro-license from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        with:
+          role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
+          group: pro-license
+
+      - name: Get th-db-shared-admin from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        with:
+          role-arn: ${{ secrets.VAULT_GROUPED_TH_DB_SHARED_ADMIN_ROLE_ARN }}
+          group: th-db-shared-admin
+
+      - name: Get th-endpoints-infra-harness from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        with:
+          role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_HARNESS_ROLE_ARN }}
+          group: th-endpoints-infra-harness
+          # Listed by name: the steps below build TH_GCP_POSTGRESQL_<version>_URL at run time.
+          keys: TH_GCP_MSSQL_2022_URL TH_GCP_POSTGRESQL_14_URL TH_GCP_POSTGRESQL_15_URL TH_GCP_POSTGRESQL_16_URL
+
+      - name: Get th-endpoints-infra-protests-harness from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        with:
+          role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_PROTESTS_HARNESS_ROLE_ARN }}
+          group: th-endpoints-infra-protests-harness
+          keys: TH_GCP_MSSQL_2019_URL TH_GCP_MYSQL_8_0_URL
 
       - name: Configure Test
         id: setup
@@ -373,6 +389,13 @@ jobs:
             let splitValues = "${{ matrix.database }}".split(":")
             core.setOutput("databasePlatform", splitValues[0]);
             core.setOutput("databaseVersion", splitValues[1]);
+
+      - name: GCP PostgreSQL URL names a database
+        if: ${{ steps.setup.outputs.databasePlatform == 'postgresql' }}
+        uses: ./.github/actions/jdbc-url-names-database
+        with:
+          url: "${{ env[format('TH_GCP_POSTGRESQL_{0}_URL', steps.setup.outputs.databaseVersion)] }}"
+          target: "GCP PostgreSQL"
 
       - uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
         if: ${{ steps.setup.outputs.databasePlatform == 'postgresql' }}
@@ -405,6 +428,13 @@ jobs:
             --password="${{ env.TH_DB_PASSWD }}" \
             --url="${{ env[format('TH_GCP_POSTGRESQL_{0}_URL', steps.setup.outputs.databaseVersion)] }}"
 
+      - name: GCP SQL Server 2019 URL names a database
+        if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'gcp_2019' }}
+        uses: ./.github/actions/jdbc-url-names-database
+        with:
+          url: "${{ env.TH_GCP_MSSQL_2019_URL }}"
+          target: "GCP SQL Server 2019"
+
       - uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
         if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'gcp_2019' }}
         env:
@@ -416,6 +446,13 @@ jobs:
           licenseKey: "${{env.PRO_LICENSE_KEY}}"
           force: true
           requireForce: true
+
+      - name: GCP SQL Server 2022 URL names a database
+        if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'gcp_2022' }}
+        uses: ./.github/actions/jdbc-url-names-database
+        with:
+          url: "${{ env.TH_GCP_MSSQL_2022_URL }}"
+          target: "GCP SQL Server 2022"
 
       - uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
         if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'gcp_2022' }}
@@ -477,7 +514,7 @@ jobs:
             mvn-liquibase-${{ github.run_id }}-
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           repositories: |
             [
@@ -496,7 +533,7 @@ jobs:
         # failures self-heal. User-controllable values and secrets are passed as inputs
         # (mapped to env vars) and referenced as quoted shell variables in the command,
         # per GitHub's script-injection hardening guidance.
-        uses: liquibase/build-logic/.github/actions/retry-test@39a2f8419c891bdb2a08a78b02f6a2c1bc8ae59e
+        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -520,7 +557,7 @@ jobs:
         # failures self-heal. User-controllable values and secrets are passed as inputs
         # (mapped to env vars) and referenced as quoted shell variables in the command,
         # per GitHub's script-injection hardening guidance.
-        uses: liquibase/build-logic/.github/actions/retry-test@39a2f8419c891bdb2a08a78b02f6a2c1bc8ae59e
+        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -544,7 +581,7 @@ jobs:
         # failures self-heal. User-controllable values and secrets are passed as inputs
         # (mapped to env vars) and referenced as quoted shell variables in the command,
         # per GitHub's script-injection hardening guidance.
-        uses: liquibase/build-logic/.github/actions/retry-test@39a2f8419c891bdb2a08a78b02f6a2c1bc8ae59e
+        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -568,7 +605,7 @@ jobs:
         # failures self-heal. User-controllable values and secrets are passed as inputs
         # (mapped to env vars) and referenced as quoted shell variables in the command,
         # per GitHub's script-injection hardening guidance.
-        uses: liquibase/build-logic/.github/actions/retry-test@39a2f8419c891bdb2a08a78b02f6a2c1bc8ae59e
+        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -587,7 +624,7 @@ jobs:
             LIQUIBASE_LIQUIBASE_SCHEMA_NAME=lbuser mvn -PuseProArtifacts -DuseProArtifacts=true -Dliquibase-commercial.version="$COMMERCIAL_VERSION" -Dtest="$TEST_CLASSES" -DconfigFile=/harness-config-cloud.yml -DdbName="$DB_NAME" -DdbVersion=gcp -Dprefix=gcp -DdbUsername="$DB_USERNAME" -DdbPassword="$DB_PASSWORD" -DdbUrl="$DB_URL" test
 
       - name: Archive GCP ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Results
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: gcp-${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}-test-results
           path: build/spock-reports

@@ -56,52 +56,39 @@ on:
         required: true
         default: |
           [
-            "mysql-5.6",
-            "mysql-5.7",
-            "mysql-8",
             "mysql-8.4",
-            "percona-xtradb-cluster-5.7",
-            "percona-xtradb-cluster-8.0",
-            "percona-xtradb-cluster-8.4",          
-            "postgres-12",
-            "postgres-13",
-            "postgres-14",
+            "mysql-9.7","mysql-26.10",
+            "percona-xtradb-cluster-8.4",
+            "percona-xtradb-cluster-9.7",
             "postgres-15",
             "postgres-16",
             "postgres-17",
-            "mariadb-10.2",
-            "mariadb-10.3",
-            "mariadb-10.4",
-            "mariadb-10.5",
-            "mariadb-10.6",
-            "mariadb-10.7",
-            "mariadb-11.4",          
+            "postgres-18",
+            "mariadb-10.11",
+            "mariadb-11.4",
+            "mariadb-11.8",
+            "mariadb-12.3",
+            "mariadb-13.0",
             "mssql-2017",
             "mssql-2019",
             "mssql-2022",
             "mssql-2025",
             "H2Database-2.2",
-            "crdb-23.1",
-            "crdb-23.2",
-            "crdb-24.1",
-            "edb-postgres-12",
-            "edb-postgres-13",
-            "edb-postgres-14",
+            "crdb-25.2",
+            "crdb-25.4",
+            "crdb-26.2",
             "edb-postgres-15",
-            "edb-postgres-16",
-            "edb-edb-12",
-            "edb-edb-13",
-            "edb-edb-14",
+            "edb-postgres-16","edb-postgres-18",
             "edb-edb-15",
-            "edb-edb-16",
+            "edb-edb-16","edb-edb-18",
             "sqlite",
             "hsqldb-2.5",
             "hsqldb-2.6",
             "hsqldb-2.7",
             "firebird-3",
             "firebird-4",
+            "firebird-5",
             "db2-luw",
-            "informix-12.10",
             "informix-14.10",
             "tidb"
           ]
@@ -134,40 +121,20 @@ jobs:
       proVersion: ${{ steps.discover-version.outputs.secure-version }}
       mavenPluginVersion: ${{ steps.discover-version.outputs.maven-plugin-version }}
       databases:
-        ${{ github.event.inputs.databases || '["mysql-5.6","mysql-5.7","mysql-8","mysql-8.4","percona-xtradb-cluster-5.7","percona-xtradb-cluster-8.0","percona-xtradb-cluster-8.4",
-        "postgres-12","postgres-13","postgres-14","postgres-15","postgres-16","postgres-17","mariadb-10.2","mariadb-10.3","mariadb-10.4","mariadb-10.5","mariadb-10.6",
-        "mariadb-10.7","mariadb-11.4","mssql-2017","mssql-2019","mssql-2022","mssql-2025","H2Database-2.2","crdb-23.1","crdb-23.2","crdb-24.1",
-        "edb-postgres-12","edb-postgres-13","edb-postgres-14","edb-postgres-15","edb-postgres-16",
-        "edb-edb-12","edb-edb-13","edb-edb-14","edb-edb-15","edb-edb-16","sqlite","hsqldb-2.5","hsqldb-2.6","hsqldb-2.7","firebird-3","firebird-4","db2-luw","informix-12.10","informix-14.10","tidb"]' }}
+        ${{ github.event.inputs.databases || '["mysql-8.4","mysql-9.7","mysql-26.10","percona-xtradb-cluster-8.4","percona-xtradb-cluster-9.7",
+        "postgres-15","postgres-16","postgres-17","postgres-18","mariadb-10.11","mariadb-11.4","mariadb-11.8",
+        "mariadb-12.3","mariadb-13.0","mssql-2017","mssql-2019","mssql-2022","mssql-2025","H2Database-2.2","crdb-25.2","crdb-25.4","crdb-26.2",
+        "edb-postgres-15","edb-postgres-16","edb-postgres-18",
+        "edb-edb-15","edb-edb-16","edb-edb-18","sqlite","hsqldb-2.5","hsqldb-2.6","hsqldb-2.7","firebird-3","firebird-4","firebird-5","db2-luw","informix-14.10","tidb"]' }}
       testClasses: ${{ inputs.testClasses || 'LiquibaseHarnessSuiteTest' }}
     steps:
-      - uses: liquibase/build-logic/.github/actions/checkout@1e4e22db353acf46bf8d947ce22309d2f704b4b6 # main
+      - uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
 
-      - name: Configure AWS credentials for vault access
-        uses: liquibase/build-logic/.github/actions/configure-aws-credentials@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+      - name: Get liquibot-github-pat from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          role-to-assume: ${{ secrets.LIQUIBASE_VAULT_OIDC_ROLE_ARN }}
-          aws-region: us-east-1
-
-      - name: Get secrets from vault
-        id: vault-secrets
-        uses: aws-actions/aws-secretsmanager-get-secrets@2cb1a461cbd4865ac4299648312e4704c646cd53 # v3.0.1
-        with:
-          secret-ids: |
-            ,/vault/liquibase
-          parse-json-secrets: true
-
-      - name: Get GitHub App token
-        id: get-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
-        with:
-          app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
-          private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
-          owner: liquibase
-          repositories: liquibase,liquibase-pro,liquibase-test-harness
-          permission-contents: read
-          permission-actions: read
-          permission-statuses: write
+          role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
+          group: liquibot-github-pat
 
         #https://github.com/Codex-/return-dispatch
       - name: echo distinct ID ${{ github.event.inputs.distinct_id }}
@@ -289,14 +256,14 @@ jobs:
                 }
             }
 
-      - uses: liquibase/build-logic/.github/actions/setup-java@39a2f8419c891bdb2a08a78b02f6a2c1bc8ae59e # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           java-version: "17"
           distribution: "temurin"
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           repositories: |
             [
@@ -484,40 +451,34 @@ jobs:
         database: ${{ fromJson(needs.setup.outputs.databases) }}
 
     steps:
-      - uses: liquibase/build-logic/.github/actions/checkout@1e4e22db353acf46bf8d947ce22309d2f704b4b6 # main
+      - uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
 
-      - name: Configure AWS credentials for vault access
-        uses: liquibase/build-logic/.github/actions/configure-aws-credentials@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+      - name: Get liquibot-github-pat from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          role-to-assume: ${{ secrets.LIQUIBASE_VAULT_OIDC_ROLE_ARN }}
-          aws-region: us-east-1
+          role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
+          group: liquibot-github-pat
 
-      - name: Get secrets from vault
-        id: vault-secrets
-        uses: aws-actions/aws-secretsmanager-get-secrets@2cb1a461cbd4865ac4299648312e4704c646cd53 # v3.0.1
+      - name: Get nexus-repo from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          secret-ids: |
-            ,/vault/liquibase
-          parse-json-secrets: true
+          role-arn: ${{ secrets.VAULT_GROUPED_NEXUS_REPO_ROLE_ARN }}
+          group: nexus-repo
 
-      - name: Get GitHub App token
-        id: get-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+      - name: Get pro-license from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
-          private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
-          owner: ${{ github.repository_owner }}
-          permission-contents: write
-          permission-actions: write
+          role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
+          group: pro-license
 
-      - uses: liquibase/build-logic/.github/actions/setup-java@39a2f8419c891bdb2a08a78b02f6a2c1bc8ae59e # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           java-version: "17"
           distribution: "temurin"
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           repositories: |
             [
@@ -564,6 +525,12 @@ jobs:
 
           echo "::endgroup::"
 
+      - name: Check ${{ matrix.database }} is a known test target
+        env:
+          DB_NAME: ${{ matrix.database }}
+          CHECK_TARGET_ONLY: 'true'
+        run: ./src/test/resources/automation-runner.sh "$DB_NAME" none
+
       - name: Build ${{ matrix.database }} test infra
         working-directory: src/test/resources/docker
         run: ./create-infra.sh ${{ matrix.database }}
@@ -577,7 +544,7 @@ jobs:
         # failures self-heal. User-controllable values and secrets are passed as inputs
         # (mapped to env vars) and referenced as quoted shell variables in the command,
         # per GitHub's script-injection hardening guidance.
-        uses: liquibase/build-logic/.github/actions/retry-test@39a2f8419c891bdb2a08a78b02f6a2c1bc8ae59e
+        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
         with:
           target: ${{ matrix.database }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -607,7 +574,7 @@ jobs:
             ./src/test/resources/automation-runner.sh "$DB_NAME" "$TEST_CLASSES" "$OPTS"
 
       - name: Archive ${{ matrix.database }} test results
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: ${{ always() }}
         with:
           name: ${{ matrix.database }}-test-results
@@ -624,25 +591,19 @@ jobs:
     needs: [setup, test, authorize]
     if: ${{ always() }}
     steps:
-      - uses: liquibase/build-logic/.github/actions/checkout@1e4e22db353acf46bf8d947ce22309d2f704b4b6 # main
+      - uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
 
-      - name: Configure AWS credentials for vault access
-        uses: liquibase/build-logic/.github/actions/configure-aws-credentials@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+      - name: Get github-app-liquibase from vault
+        if: github.event_name != 'pull_request' && needs.setup.outputs.liquibaseSha != ''
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          role-to-assume: ${{ secrets.LIQUIBASE_VAULT_OIDC_ROLE_ARN }}
-          aws-region: us-east-1
-
-      - name: Get secrets from vault
-        id: vault-secrets
-        uses: aws-actions/aws-secretsmanager-get-secrets@2cb1a461cbd4865ac4299648312e4704c646cd53 # v3.0.1
-        with:
-          secret-ids: |
-            ,/vault/liquibase
-          parse-json-secrets: true
+          role-arn: ${{ secrets.VAULT_GROUPED_GITHUB_APP_LIQUIBASE_ROLE_ARN }}
+          group: github-app-liquibase
 
       - name: Get GitHub App token
         id: get-token
-        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        if: github.event_name != 'pull_request' && needs.setup.outputs.liquibaseSha != ''
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
         with:
           app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
           private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}
@@ -669,7 +630,8 @@ jobs:
         # collides with a masked secret ("Skip output 'liquibaseSha' since it may
         # contain secret"). An empty SHA produced a POST to /repos/<owner>/<repo>/
         # statuses with no SHA segment -> 404 -> failed the whole workflow.
-        if: ${{ always() && needs.setup.outputs.liquibaseSha != '' }}
+        # Not on pull_request: the vault role behind the App key denies PR subjects (TECHOPS-1298).
+        if: ${{ always() && github.event_name != 'pull_request' && needs.setup.outputs.liquibaseSha != '' }}
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           github-token: ${{ steps.get-token.outputs.token }}

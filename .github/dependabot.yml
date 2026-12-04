@@ -4,14 +4,30 @@ updates:
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
-      interval: "daily"
+      interval: "weekly"
     labels:
       - "sdou"
+    groups:
+      # the codeql-action steps (init/autobuild/analyze) must all run the same
+      # version; separate bump PRs fail "Analyze (java)" until every one merges
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"
+      # every other action in one weekly PR
+      actions:
+        patterns:
+          - "*"
 
   - package-ecosystem: "maven"
     directory: "/"
     open-pull-requests-limit: 10
     schedule:
-      interval: "daily"
+      interval: "weekly"
     labels:
       - "sdou"
+    groups:
+      # major bumps stay as separate PRs
+      maven-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"

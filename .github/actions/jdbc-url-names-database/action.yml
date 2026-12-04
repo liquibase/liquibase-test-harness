@@ -1,0 +1,34 @@
+name: 'JDBC URL names a database'
+description: 'Fails unless a JDBC URL names a database, so that drop-all and the tests after it never run in the default database of the login'
+inputs:
+  url:
+    description: 'JDBC URL that drop-all would connect to'
+    required: true
+  target:
+    description: 'Name of the target for the log, for example "Azure SQL MI"'
+    required: true
+runs:
+  using: 'composite'
+  steps:
+    - name: Check that the URL names a database
+      shell: bash
+      env:
+        JDBC_URL: ${{ inputs.url }}
+        TARGET: ${{ inputs.target }}
+      run: |
+        # drop-all drops every object in the database it connects to, and the tests then run there. A URL that
+        # names no database connects to the default database of the login, which is not the harness's to use.
+        db=""
+        case "$JDBC_URL" in
+          jdbc:sqlserver:*)
+            # {...} is an escaped property value, so a databaseName inside it selects nothing. grep exits 1 on no match.
+            props=$(sed -E 's/\{[^}]*\}//g' <<< "$JDBC_URL")
+            db=$({ grep -oiE ';[[:space:]]*database(Name)?[[:space:]]*=[^;]+' <<< "$props" || true; } | head -n 1 | cut -d= -f2- | tr -d '[:space:]') ;;
+          jdbc:postgresql:*|jdbc:mysql:*|jdbc:mariadb:*)
+            db=$(sed -nE 's|^jdbc:[a-z]+://[^/?]*/([^?;&]*).*|\1|p' <<< "$JDBC_URL" | tr -d '[:space:]') ;;
+        esac
+        if [ -z "$db" ]; then
+          echo "::error::${TARGET}: the JDBC URL is empty, of an unknown type, or names no database. drop-all and the tests would run in the default database of the login."
+          exit 1
+        fi
+        echo "${TARGET}: the JDBC URL names a database."

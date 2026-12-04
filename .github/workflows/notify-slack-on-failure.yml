@@ -50,18 +50,11 @@ jobs:
       github.event.workflow_run.conclusion == 'cancelled'
     runs-on: ubuntu-latest
     steps:
-      - name: Configure AWS credentials for vault access
-        uses: liquibase/build-logic/.github/actions/configure-aws-credentials@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+      - name: Get test-harness-slack-webhook from vault
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
-          role-to-assume: ${{ secrets.LIQUIBASE_VAULT_OIDC_ROLE_ARN }}
-          aws-region: us-east-1
-
-      - name: Get secrets from vault
-        uses: aws-actions/aws-secretsmanager-get-secrets@2cb1a461cbd4865ac4299648312e4704c646cd53 # v3.0.1
-        with:
-          secret-ids: |
-            ,/vault/liquibase
-          parse-json-secrets: true
+          role-arn: ${{ secrets.VAULT_GROUPED_TEST_HARNESS_SLACK_WEBHOOK_ROLE_ARN }}
+          group: test-harness-slack-webhook
 
       - name: Build Slack payload
         id: build-payload
@@ -177,7 +170,7 @@ jobs:
             core.setOutput('path', `${process.env.RUNNER_TEMP}/slack-payload.json`);
 
       - name: Post to Slack
-        uses: slackapi/slack-github-action@0d95c9a7becc1e6e297d76df9bc735c44f4cbcbc # v3.0.5
+        uses: slackapi/slack-github-action@0bc3581177d9a0f8d555e07689384b376528e8fa # v4.1.0
         with:
           webhook: ${{ env.TEST_HARNESS_SLACK_WEBHOOK }}
           webhook-type: incoming-webhook
