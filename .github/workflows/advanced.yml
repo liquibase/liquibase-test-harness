@@ -433,6 +433,12 @@ jobs:
           restore-keys: |
             mvn-liquibase-${{ github.run_id }}-
 
+      - name: Check ${{ matrix.database }} is a known test target
+        env:
+          DB_NAME: ${{ matrix.database }}
+          CHECK_TARGET_ONLY: 'true'
+        run: ./src/test/resources/automation-runner.sh "$DB_NAME" none
+
       - name: Build ${{ matrix.database }} test infra
         working-directory: src/test/resources/docker
         run: ./create-infra.sh ${{ matrix.database }}

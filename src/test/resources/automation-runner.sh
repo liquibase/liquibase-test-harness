@@ -6,7 +6,14 @@ db=$1
 tc=$2
 maven_opts="${3:-}"
 
+# With CHECK_TARGET_ONLY=true the script only checks that $db has a case below and runs nothing.
+# CI calls it that way in a step before retry-test, so an unknown target fails once instead of
+# being retried (retry-test retries every non-zero exit).
 test_command () {
+  if [ "${CHECK_TARGET_ONLY:-}" = "true" ]; then
+    echo "automation-runner.sh: known target '$db'"
+    exit 0
+  fi
   $@
   exit 0
 }
