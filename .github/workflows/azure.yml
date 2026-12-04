@@ -303,6 +303,13 @@ jobs:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_PROTESTS_HARNESS_ROLE_ARN }}
           group: th-endpoints-infra-protests-harness
           
+      - name: Azure MySQL URL names a database
+        if: ${{ matrix.database == 'mysql' }}
+        uses: ./.github/actions/jdbc-url-names-database
+        with:
+          url: "${{env.TH_AZURE_MYSQL_URL}}"
+          target: "Azure MySQL"
+
       - name: Clean Azure MySQL Database
         uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
         if: ${{ matrix.database == 'mysql' }}
@@ -386,6 +393,13 @@ jobs:
           version: '5.0.0'
           edition: 'secure'
 
+      - name: Azure SQL URL names a database
+        if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'azure' }}
+        uses: ./.github/actions/jdbc-url-names-database
+        with:
+          url: "${{env.TH_AZURE_URL}}"
+          target: "Azure SQL"
+
       - name: Azure MSSQL dropAll
         uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
         if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'azure' }}
@@ -408,6 +422,13 @@ jobs:
             --username="${{ env.TH_DB_ADMIN }}" \
             --password="${{ env.TH_DB_PASSWD }}" \
             --url="${{ env.TH_AZURE_URL }}"
+
+      - name: Azure SQL MI URL names a database
+        if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'mi' }}
+        uses: ./.github/actions/jdbc-url-names-database
+        with:
+          url: "${{env.TH_AZURE_MSSQL_MI_URL}}"
+          target: "Azure SQL MI"
 
       - name: Azure MSSQL MI dropAll
         uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
@@ -564,6 +585,12 @@ jobs:
           group: th-endpoints-infra-harness
           keys: TH_AZURE_POSTGRESQL_FLEXIBLE_SERVER_15_URL TH_AZURE_POSTGRESQL_FLEXIBLE_SERVER_16_URL
           
+      - name: Azure PostgreSQL Flexible Server URL names a database
+        uses: ./.github/actions/jdbc-url-names-database
+        with:
+          url: ${{ env[format('TH_AZURE_POSTGRESQL_FLEXIBLE_SERVER_{0}_URL', matrix.version)] }}
+          target: "Azure PostgreSQL Flexible Server"
+
       - name: Azure PostgreSQL Flexible Server dropAll
         uses: liquibase-github-actions/drop-all@663292ff5b70ff2097e9db9bc3a41d3ff8290647 # v4.33.0
         with:
