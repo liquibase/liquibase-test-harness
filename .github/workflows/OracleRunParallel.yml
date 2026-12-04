@@ -20,7 +20,7 @@ jobs:
         plan: [19.3.0, 23.2.0]
 
     steps:
-      - uses: liquibase/build-logic/.github/actions/checkout@1e4e22db353acf46bf8d947ce22309d2f704b4b6 # main
+      - uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
       - run: |
           sudo rm -rf /usr/share/dotnet
           sudo rm -rf /opt/ghc
@@ -28,31 +28,31 @@ jobs:
           sudo rm -rf "$AGENT_TOOLSDIRECTORY"
 
       - name: Get liquibot-github-pat from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@2003fece51886ec69cda3df1cb4520b3ceeb2e0c # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
           group: liquibot-github-pat
 
       - name: Get nexus-repo from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@2003fece51886ec69cda3df1cb4520b3ceeb2e0c # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_NEXUS_REPO_ROLE_ARN }}
           group: nexus-repo
 
       - name: Get pro-license from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@2003fece51886ec69cda3df1cb4520b3ceeb2e0c # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
           group: pro-license
 
-      - uses: liquibase/build-logic/.github/actions/setup-java@39a2f8419c891bdb2a08a78b02f6a2c1bc8ae59e # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           java-version: "17"
           distribution: "temurin"
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@5e72097ceac12e1cc70fa6306e9d39f1b9bf1334 # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@61e514971dde3d624c99c51f90487125a437c97e # main
         with:
           repositories: |
             [
@@ -90,7 +90,7 @@ jobs:
         # failures self-heal. The matrix value is passed as an input (mapped to an env
         # var) and referenced as a quoted shell variable in the command, per GitHub's
         # script-injection hardening guidance.
-        uses: liquibase/build-logic/.github/actions/retry-test@39a2f8419c891bdb2a08a78b02f6a2c1bc8ae59e
+        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
         with:
           target: oracle-${{ matrix.plan }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -104,7 +104,7 @@ jobs:
             mvn -PuseProArtifacts -DuseProArtifacts=true -ntp -Dtest=LiquibaseHarnessSuiteTest -DdbName=oracle -DdbVersion="$DB_VERSION" test
 
       - name: Archive Oracle ${{ matrix.plan }} test results
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: oracle-${{ matrix.plan }}-test-results
           path: build/spock-reports
