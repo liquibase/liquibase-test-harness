@@ -219,7 +219,7 @@ The workflows use Maven for resolving and downloading all Liquibase dependencies
 - Supports snapshot builds with version `0-SNAPSHOT` for development testing
 
 **Authentication:**
-- Uses `LIQUIBOT_PAT_GPM_ACCESS` environment variable (GitHub PAT with `read:packages` scope)
+- Uses `LIQUIBOT_PAT_GPM_ACCESS` environment variable (GitHub PAT with `read:packages` scope), read from the `/vault/grouped/liquibot-github-pat` secret in AWS Secrets Manager
 - Configured via Maven settings XML action during workflow setup
 - Ensures secure download of pro artifacts from private repositories
 
