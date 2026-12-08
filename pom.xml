@@ -89,6 +89,16 @@
           <groupId>org.codehaus.groovy</groupId>
           <artifactId>groovy-swing</artifactId>
         </exclusion>
+        <!-- Swing GUI modules, unused by the harness. In Groovy 6 groovy-console pulls
+             flatlaf-extras -> jsvg (GPL-2.0-with-classpath-exception), which FOSSA flags. -->
+        <exclusion>
+          <groupId>org.apache.groovy</groupId>
+          <artifactId>groovy-console</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.apache.groovy</groupId>
+          <artifactId>groovy-swing</artifactId>
+        </exclusion>
       </exclusions>
     </dependency>
     <dependency>
