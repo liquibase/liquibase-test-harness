@@ -41,7 +41,7 @@ jobs:
 
     steps:
     - name: Checkout repository
-      uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
+      uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
 
     # Initializes the CodeQL tools for scanning.
     - name: Initialize CodeQL

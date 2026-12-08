@@ -43,10 +43,10 @@ jobs:
       proVersion: ${{ steps.discover-version.outputs.secure-version }}
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
 
       - name: Get liquibot-github-pat from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
           group: liquibot-github-pat
@@ -167,14 +167,14 @@ jobs:
                 }
             }
 
-      - uses: liquibase/build-logic/.github/actions/setup-java@61e514971dde3d624c99c51f90487125a437c97e # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           java-version: "17"
           distribution: "temurin"
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           repositories: |
             [
@@ -273,32 +273,32 @@ jobs:
             version: azure
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
 
       #      This additional init step is required because of mysql driver issue on GH actions
       - name: Install Dependencies
         run: lpm update && lpm add mysql
 
       - name: Get pro-license from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
           group: pro-license
 
       - name: Get th-db-shared-admin from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_DB_SHARED_ADMIN_ROLE_ARN }}
           group: th-db-shared-admin
 
       - name: Get th-endpoints-infra-harness from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_HARNESS_ROLE_ARN }}
           group: th-endpoints-infra-harness
 
       - name: Get th-endpoints-infra-protests-harness from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_PROTESTS_HARNESS_ROLE_ARN }}
           group: th-endpoints-infra-protests-harness
@@ -342,35 +342,35 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
 
       - name: Get liquibot-github-pat from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
           group: liquibot-github-pat
 
       - name: Get pro-license from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
           group: pro-license
 
       - name: Get th-db-shared-admin from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_DB_SHARED_ADMIN_ROLE_ARN }}
           group: th-db-shared-admin
 
       - name: Get th-endpoints-infra-harness from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_HARNESS_ROLE_ARN }}
           group: th-endpoints-infra-harness
           keys: TH_AZURE_MYSQL_URL TH_AZURE_URL
 
       - name: Get th-endpoints-infra-protests-harness from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_PROTESTS_HARNESS_ROLE_ARN }}
           group: th-endpoints-infra-protests-harness
@@ -454,14 +454,14 @@ jobs:
             --url="${{ env.TH_AZURE_MSSQL_MI_URL }}"
 
       # Setup Java and Maven for test runs (after Liquibase CLI operations)
-      - uses: liquibase/build-logic/.github/actions/setup-java@61e514971dde3d624c99c51f90487125a437c97e # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           java-version: "17"
           distribution: "temurin"
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           repositories: |
             [
@@ -485,7 +485,7 @@ jobs:
 
       - name: Azure ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'mysql' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -505,7 +505,7 @@ jobs:
 
       - name: Azure ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'azure' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -524,7 +524,7 @@ jobs:
 
       - name: Azure ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'mssql' && steps.setup.outputs.databaseVersion == 'mi' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -558,28 +558,28 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
 
       - name: Get liquibot-github-pat from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
           group: liquibot-github-pat
 
       - name: Get pro-license from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
           group: pro-license
 
       - name: Get th-db-shared-admin from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_DB_SHARED_ADMIN_ROLE_ARN }}
           group: th-db-shared-admin
 
       - name: Get th-endpoints-infra-harness from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_HARNESS_ROLE_ARN }}
           group: th-endpoints-infra-harness
@@ -618,14 +618,14 @@ jobs:
             --password="${{ env.TH_DB_PASSWD }}" \
             --url="${{ env[format('TH_AZURE_POSTGRESQL_FLEXIBLE_SERVER_{0}_URL', matrix.version)] }}"
 
-      - uses: liquibase/build-logic/.github/actions/setup-java@61e514971dde3d624c99c51f90487125a437c97e # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           java-version: "17"
           distribution: "temurin"
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           repositories: |
             [
@@ -648,7 +648,7 @@ jobs:
             mvn-liquibase-${{ github.run_id }}-
 
       - name: Azure postgresql-flexible_${{ matrix.version }} Test Run
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: postgresql-flexible_${{ matrix.version }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
