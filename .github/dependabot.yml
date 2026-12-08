@@ -25,12 +25,6 @@ updates:
       interval: "weekly"
     labels:
       - "sdou"
-    ignore:
-      # pgjdbc 42.7.15 qualifies catalog-query operators as OPERATOR(pg_catalog.~),
-      # which CockroachDB cannot parse, so getTables() fails on every crdb target.
-      # Remove once CockroachDB or pgjdbc fixes it.
-      - dependency-name: "org.postgresql:postgresql"
-        versions: [">= 42.7.15"]
     groups:
       # major bumps stay as separate PRs
       maven-minor-patch:
