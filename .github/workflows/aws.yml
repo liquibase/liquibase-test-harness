@@ -478,7 +478,7 @@ jobs:
           awslocal rds create-db-cluster --db-cluster-identifier mariadb-primary-cluster --engine mariadb --engine-version ${{ env.TH_MARIADB_ENGINE }} --database-name ${{ env.TH_DB }} --master-username ${{ env.TH_DB_ADMIN }} --master-user-password ${{ env.TH_DB_PASSWD }}
           awslocal rds create-db-instance --db-instance-identifier mariadb-primary-cluster-instance --db-cluster-identifier mariadb-primary-cluster --engine mariadb --db-instance-class db.t3.medium
           mariadb_port=$(awslocal rds describe-db-instances --db-instance-identifier mariadb-primary-cluster-instance  --query 'DBInstances[0].Endpoint.Port' | jq -r)
-          mariadb_url="jdbc:mariadb://localhost:$mariadb_port/${{ env.TH_DB }}"
+          mariadb_url="jdbc:mariadb://localhost:$mariadb_port/${{ env.TH_DB }}?sslMode=disable"
           echo "TH_MARIADBURL_10_6=$mariadb_url" >> $GITHUB_ENV
           source .github/util/wait-for-rds.sh
           wait_for_rds cluster mariadb-primary-cluster mariadb "$mariadb_port"

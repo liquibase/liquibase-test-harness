@@ -653,6 +653,11 @@ jobs:
           tail="${JDBC_URL#jdbc:mariadb://}"
           host_port="${tail%%/*}"
           dbname_qs="${tail#*/}"
+          # The tunnel makes the host "localhost", which never matches the RDS certificate,
+          # so driver 4.x's default sslMode=verify-full fails; keep TLS, skip the host check.
+          if [[ "$dbname_qs" != *sslMode=* ]]; then
+            if [[ "$dbname_qs" == *\?* ]]; then dbname_qs="${dbname_qs}&sslMode=trust"; else dbname_qs="${dbname_qs}?sslMode=trust"; fi
+          fi
           if [[ "$host_port" == *:* ]]; then
             host="${host_port%%:*}"
             port="${host_port##*:}"
