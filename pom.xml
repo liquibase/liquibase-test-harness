@@ -17,8 +17,8 @@
     <!-- `[X,)` syntax means open-ended version range, version X or higher -->
     <maven-source-plugin.version>3.4.0</maven-source-plugin.version>
     <gmavenplus-plugin.version>5.1.0</gmavenplus-plugin.version>
-    <groovy-all.version>5.0.8</groovy-all.version>
-    <spock-core.version>2.4-groovy-5.0</spock-core.version>
+    <groovy-all.version>6.0.1</groovy-all.version>
+    <spock-core.version>2.5-groovy-6.0</spock-core.version>
     <spock-reports.version>2.5.1-groovy-4.0</spock-reports.version>
     <junit.version>6.1.3</junit.version>
   </properties>
@@ -87,6 +87,16 @@
       <exclusions>
         <exclusion>
           <groupId>org.codehaus.groovy</groupId>
+          <artifactId>groovy-swing</artifactId>
+        </exclusion>
+        <!-- Swing GUI modules, unused by the harness. In Groovy 6 groovy-console pulls
+             flatlaf-extras -> jsvg (GPL-2.0-with-classpath-exception), which FOSSA flags. -->
+        <exclusion>
+          <groupId>org.apache.groovy</groupId>
+          <artifactId>groovy-console</artifactId>
+        </exclusion>
+        <exclusion>
+          <groupId>org.apache.groovy</groupId>
           <artifactId>groovy-swing</artifactId>
         </exclusion>
       </exclusions>
