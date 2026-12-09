@@ -45,10 +45,10 @@ jobs:
       proVersion: ${{ steps.discover-version.outputs.secure-version }}
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
 
       - name: Get liquibot-github-pat from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
           group: liquibot-github-pat
@@ -169,14 +169,14 @@ jobs:
                 }
             }
 
-      - uses: liquibase/build-logic/.github/actions/setup-java@61e514971dde3d624c99c51f90487125a437c97e # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           java-version: "17"
           distribution: "temurin"
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           repositories: |
             [
@@ -316,7 +316,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
 
       - name: Setup Python
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
@@ -354,37 +354,37 @@ jobs:
           done
     
       - name: Get aws-dev-github-oidc-role-arn-build-logic from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_AWS_DEV_GITHUB_OIDC_ROLE_ARN_BUILD_LOGIC_ROLE_ARN }}
           group: aws-dev-github-oidc-role-arn-build-logic
 
       - name: Get liquibot-github-pat from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
           group: liquibot-github-pat
 
       - name: Get localstack from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LOCALSTACK_ROLE_ARN }}
           group: localstack
 
       - name: Get pro-license from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
           group: pro-license
 
       - name: Get th-db-shared-admin from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_DB_SHARED_ADMIN_ROLE_ARN }}
           group: th-db-shared-admin
 
       - name: Get th-endpoint-oracle19-shared from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINT_ORACLE19_SHARED_ROLE_ARN }}
           group: th-endpoint-oracle19-shared
@@ -603,7 +603,7 @@ jobs:
 
       - name: Open SSM tunnel to oracle
         if: ${{ steps.setup.outputs.databasePlatform == 'oracle' }}
-        uses: liquibase/build-logic/.github/actions/ssm-db-tunnel@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/ssm-db-tunnel@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           bastion-instance-id: ${{ env.SSM_BASTION_INSTANCE_ID }}
           db-host: ${{ steps.parse-oracle.outputs.host }}
@@ -647,7 +647,7 @@ jobs:
             mvn-liquibase-${{ github.run_id }}-
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@61e514971dde3d624c99c51f90487125a437c97e # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
         with:
           repositories: |
             [
@@ -662,7 +662,7 @@ jobs:
 
       - name: AWS RDS ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'postgresql' && steps.setup.outputs.databaseVersion != 'aurora' && steps.setup.outputs.databaseVersion == '15' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -682,7 +682,7 @@ jobs:
 
       - name: AWS RDS ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'postgresql' && steps.setup.outputs.databaseVersion != 'aurora' && steps.setup.outputs.databaseVersion == '16' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -702,7 +702,7 @@ jobs:
 
       - name: AWS RDS ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'postgresql' && steps.setup.outputs.databaseVersion != 'aurora' && steps.setup.outputs.databaseVersion == '17' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -722,7 +722,7 @@ jobs:
 
       - name: AWS RDS ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'oracle' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -742,7 +742,7 @@ jobs:
 
       - name: AWS RDS ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'mariadb' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -762,7 +762,7 @@ jobs:
 
       - name: AWS RDS ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'mysql' && steps.setup.outputs.databaseVersion == 'aws' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -782,7 +782,7 @@ jobs:
 
       - name: AWS RDS ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'mssql' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -802,7 +802,7 @@ jobs:
 
       - name: AWS Aurora ${{ steps.setup.outputs.databasePlatform }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'mysql' && steps.setup.outputs.databaseVersion == 'aurora' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -822,7 +822,7 @@ jobs:
 
       - name: AWS Aurora ${{ steps.setup.outputs.databasePlatform }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'postgresql' && steps.setup.outputs.databaseVersion == 'aurora_16' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -841,7 +841,7 @@ jobs:
 
       - name: AWS Aurora ${{ steps.setup.outputs.databasePlatform }} Test Run
         if: ${{ steps.setup.outputs.databasePlatform == 'postgresql' && steps.setup.outputs.databaseVersion == 'aurora_17' }}
-        uses: liquibase/build-logic/.github/actions/retry-test@61e514971dde3d624c99c51f90487125a437c97e
+        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
         with:
           target: ${{ steps.setup.outputs.databasePlatform }}-${{ steps.setup.outputs.databaseVersion }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
