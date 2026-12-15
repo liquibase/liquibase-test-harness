@@ -39,10 +39,10 @@ jobs:
       proVersion: ${{ steps.discover-version.outputs.secure-version }}
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/checkout@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
 
       - name: Get liquibot-github-pat from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
           group: liquibot-github-pat
@@ -163,14 +163,14 @@ jobs:
                 }
             }
 
-      - uses: liquibase/build-logic/.github/actions/setup-java@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
         with:
           java-version: "17"
           distribution: "temurin"
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
         with:
           repositories: |
             [
@@ -275,7 +275,7 @@ jobs:
 
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/checkout@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
 
 
       - name: Restore cached Liquibase artifacts
@@ -288,32 +288,32 @@ jobs:
             mvn-liquibase-${{ github.run_id }}-
 
       - name: Get liquibot-github-pat from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
           group: liquibot-github-pat
 
       - name: Get pro-license from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
           group: pro-license
 
       - name: Get th-db-shared-admin from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_DB_SHARED_ADMIN_ROLE_ARN }}
           group: th-db-shared-admin
 
       - name: Get th-endpoint-oracle19-shared from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINT_ORACLE19_SHARED_ROLE_ARN }}
           group: th-endpoint-oracle19-shared
           keys: TH_OCI_ORACLE_19c_URL
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a # main
         with:
           repositories: |
             [
@@ -349,7 +349,7 @@ jobs:
         # failures self-heal. User-controllable values and secrets are passed as inputs
         # (mapped to env vars) and referenced as quoted shell variables in the command,
         # per GitHub's script-injection hardening guidance.
-        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
+        uses: liquibase/build-logic/.github/actions/retry-test@f07e7c08b5691828dbf0313c8b1b07aa58c87c7a
         with:
           target: oracle-oci
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
