@@ -67,10 +67,10 @@ jobs:
       testClasses: ${{ 'AdvancedHarnessSuiteTest' }}
     steps:
       - name: Checkout
-        uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/checkout@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
 
       - name: Get liquibot-github-pat from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
           group: liquibot-github-pat
@@ -191,14 +191,14 @@ jobs:
                 }
             }
 
-      - uses: liquibase/build-logic/.github/actions/setup-java@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
         with:
           java-version: "17"
           distribution: "temurin"
           cache: "maven"
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
         with:
           repositories: |
             [
@@ -384,34 +384,34 @@ jobs:
         database: ${{ fromJson(needs.setup.outputs.databases) }}
 
     steps:
-      - uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+      - uses: liquibase/build-logic/.github/actions/checkout@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
 
-      - uses: liquibase/build-logic/.github/actions/setup-java@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+      - uses: liquibase/build-logic/.github/actions/setup-java@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
         with:
           java-version: '17'
           distribution: 'temurin'
           cache: 'maven'
 
       - name: Get liquibot-github-pat from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_LIQUIBOT_GITHUB_PAT_ROLE_ARN }}
           group: liquibot-github-pat
 
       - name: Get nexus-repo from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_NEXUS_REPO_ROLE_ARN }}
           group: nexus-repo
 
       - name: Get pro-license from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_PRO_LICENSE_ROLE_ARN }}
           group: pro-license
 
       - name: Set up Maven settings.xml
-        uses: liquibase/build-logic/.github/actions/setup-maven-settings@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-maven-settings@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
         with:
           repositories: |
             [
@@ -459,7 +459,7 @@ jobs:
         # failures self-heal. User-controllable values and secrets are passed as inputs
         # (mapped to env vars) and referenced as quoted shell variables in the command,
         # per GitHub's script-injection hardening guidance.
-        uses: liquibase/build-logic/.github/actions/retry-test@994725b8f5225cd606ee014fbc5b911e4e8b64e0
+        uses: liquibase/build-logic/.github/actions/retry-test@eef4c32e2e243a6c889078a3cc67d1d4051adc1d
         with:
           target: ${{ matrix.database }}
           pro-license-key: ${{ env.PRO_LICENSE_KEY }}
@@ -505,11 +505,11 @@ jobs:
     needs: [ setup, test ]
     if: ${{ always() }}
     steps:
-      - uses: liquibase/build-logic/.github/actions/checkout@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+      - uses: liquibase/build-logic/.github/actions/checkout@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
 
       - name: Get github-app-liquibase from vault
         if: needs.setup.outputs.useLiquibaseSnapshot == 'true'
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_GITHUB_APP_LIQUIBASE_ROLE_ARN }}
           group: github-app-liquibase
@@ -517,7 +517,7 @@ jobs:
       - name: Get GitHub App token
         id: get-token
         if: needs.setup.outputs.useLiquibaseSnapshot == 'true'
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           app-id: ${{ env.LIQUIBASE_GITHUB_APP_ID }}
           private-key: ${{ env.LIQUIBASE_GITHUB_APP_PRIVATE_KEY }}

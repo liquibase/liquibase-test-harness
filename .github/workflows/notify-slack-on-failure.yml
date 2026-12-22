@@ -51,7 +51,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Get test-harness-slack-webhook from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
+        uses: liquibase/build-logic/.github/actions/setup-aws-vault@eef4c32e2e243a6c889078a3cc67d1d4051adc1d # main
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TEST_HARNESS_SLACK_WEBHOOK_ROLE_ARN }}
           group: test-harness-slack-webhook
