@@ -185,12 +185,12 @@ jobs:
           echo "Fetching latest PRO artifact version from: $PACKAGES_URL"
           METADATA=$(curl -s -H "Authorization: token $GITHUB_TOKEN" "$PACKAGES_URL")
 
-          # Extract version in main-{7-char-hex-sha} format (e.g., main-e461cb2)
-          SECURE_VERSION=$(echo "$METADATA" | grep -o '<version>main-[a-f0-9]\{7\}</version>' | tail -1 | sed 's/<[^>]*>//g')
+          # Extract version in main-{7+-char-hex-sha} format (e.g., main-e461cb2)
+          SECURE_VERSION=$(echo "$METADATA" | grep -o '<version>main-[a-f0-9]\{7,\}</version>' | tail -1 | sed 's/<[^>]*>//g')
 
           if [ -z "$SECURE_VERSION" ]; then
             echo "ERROR: Could not determine PRO version from GitHub Packages"
-            echo "Looking for pattern: main-{7-char-hex-sha} (e.g., main-e461cb2)"
+            echo "Looking for pattern: main-{7+-char-hex-sha} (e.g., main-e461cb2)"
             echo "GitHub Packages metadata response (first 500 chars):"
             echo "$METADATA" | head -c 500
             echo ""
