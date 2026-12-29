@@ -297,12 +297,6 @@ jobs:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_HARNESS_ROLE_ARN }}
           group: th-endpoints-infra-harness
 
-      - name: Get th-endpoints-infra-protests-harness from vault
-        uses: liquibase/build-logic/.github/actions/setup-aws-vault@994725b8f5225cd606ee014fbc5b911e4e8b64e0 # main
-        with:
-          role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_PROTESTS_HARNESS_ROLE_ARN }}
-          group: th-endpoints-infra-protests-harness
-          
       - name: Azure MySQL URL names a database
         if: ${{ matrix.database == 'mysql' }}
         uses: ./.github/actions/jdbc-url-names-database
@@ -315,7 +309,7 @@ jobs:
         if: ${{ matrix.database == 'mysql' }}
         with:
           url: "${{env.TH_AZURE_MYSQL_URL}}"
-          username: "${{ format('{0}@{1}', env.TH_DB_ADMIN, env.TH_AZURE_MYSQL_FQDN) }}"
+          username: "${{ env.TH_DB_ADMIN }}"
           password: "${{env.TH_DB_PASSWD}}"
           licenseKey: "${{env.PRO_LICENSE_KEY}}"
           force: true
@@ -329,7 +323,7 @@ jobs:
           liquibase update \
             --classpath="src/test/resources/init-changelogs/azure" \
             --changelog-file="mysql.sql" \
-            --username="${{ format('{0}@{1}', env.TH_DB_ADMIN, env.TH_AZURE_MYSQL_FQDN) }}" \
+            --username="${{ env.TH_DB_ADMIN }}" \
             --password="${{ env.TH_DB_PASSWD }}" \
             --url="${{ env.TH_AZURE_MYSQL_URL }}"
   test:
@@ -374,7 +368,7 @@ jobs:
         with:
           role-arn: ${{ secrets.VAULT_GROUPED_TH_ENDPOINTS_INFRA_PROTESTS_HARNESS_ROLE_ARN }}
           group: th-endpoints-infra-protests-harness
-          keys: TH_AZURE_MSSQL_MI_URL TH_AZURE_MYSQL_FQDN
+          keys: TH_AZURE_MSSQL_MI_URL
 
       - name: Configure Test
         id: setup
@@ -493,7 +487,7 @@ jobs:
           test-classes: ${{ needs.setup.outputs.testClasses }}
           db-name: ${{ steps.setup.outputs.databasePlatform }}
           db-version: ${{ steps.setup.outputs.databaseVersion }}
-          db-username: ${{ format('{0}@{1}', env.TH_DB_ADMIN, env.TH_AZURE_MYSQL_FQDN) }}
+          db-username: ${{ env.TH_DB_ADMIN }}
           db-password: ${{ env.TH_DB_PASSWD }}
           db-url: ${{ env.TH_AZURE_MYSQL_URL }}
           pre-command: |-
