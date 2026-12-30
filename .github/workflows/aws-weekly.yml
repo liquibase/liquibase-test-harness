@@ -846,7 +846,7 @@ jobs:
           echo "::group::Discover Liquibase main snapshot (PRO) version"
           PACKAGES_URL="https://maven.pkg.github.com/liquibase/liquibase-pro/com/liquibase/liquibase-commercial/maven-metadata.xml"
           METADATA=$(curl -s -H "Authorization: token $GITHUB_TOKEN" "$PACKAGES_URL")
-          SECURE_VERSION=$(echo "$METADATA" | grep -o '<version>main-[a-f0-9]\{7\}</version>' | tail -1 | sed 's/<[^>]*>//g')
+          SECURE_VERSION=$(echo "$METADATA" | grep -o '<version>main-[a-f0-9]\{7,\}</version>' | tail -1 | sed 's/<[^>]*>//g')
           if [ -z "$SECURE_VERSION" ]; then
             echo "ERROR: Could not determine liquibase-commercial main-<sha> version from GitHub Packages"
             echo "$METADATA" | head -c 500; echo ""
