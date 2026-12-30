@@ -7,12 +7,12 @@
          http://www.liquibase.org/xml/ns/dbchangelog/dbchangelog-latest.xsd">
 
     <changeSet  author="as" id="1">
-        <pro:createPackage encoding="UTF-8"
-                           packageName="Test package">CREATE FUNCTION test_function()
+        <pro:createPackageBody encoding="UTF-8"
+                           packageBodyName="Test package">CREATE FUNCTION test_function()
                                                       RETURNS VARCHAR(20)
                                                       BEGIN
                                                       RETURN 'Hello';
-                                                      END</pro:createPackage>
+                                                      END</pro:createPackageBody>
         <rollback>
             <pro:dropFunction functionName="test_function"/>
         </rollback>
